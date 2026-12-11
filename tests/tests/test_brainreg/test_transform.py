@@ -1,3 +1,5 @@
+from typing import List
+
 from pathlib import Path
 
 import brainglobe_space as bgs
@@ -95,3 +97,38 @@ def test_transform_points_from_raw_to_downsampled_space_array(
     )
 
     assert np.all(transformed_points == expected_transformed_points)
+
+
+@pytest.mark.parametrize("resolution", [150.0, 91.0, 39.0])
+def test_transform_points_downsampled_to_atlas_space_exact_scale(
+    monkeypatch, resolution
+):
+    """An identity field maps a point to itself times 1000/resolution.
+
+    The factor is exact for atlases whose resolution does not divide 1000
+    (hivecommons-style truncation dropped the fraction: 150 um read as 6
+    instead of 6.67), and the scale is checked without downloading an atlas.
+    """
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(
+        "brainglobe_utils.brainreg.transform.tifffile.imread",
+        lambda path: np.ones((132, 80, 114)),
+    )
+    transformed, out_of_bounds = (
+        transform_points_from_downsampled_to_atlas_space(
+            downsampled_points=np.array([[5, 5, 5]]),
+            atlas=SimpleNamespace(
+                resolution=(resolution, resolution, resolution)
+            ),
+            deformation_field_paths=[
+                Path.home() / "x.tif",
+                Path.home() / "y.tif",
+                Path.home() / "z.tif",
+            ],
+            output_filename=None,
+        )
+    )
+    assert out_of_bounds == []
+    expected = np.full((1, 3), round(1000 / resolution))
+    assert np.array_equal(transformed, expected), transformed

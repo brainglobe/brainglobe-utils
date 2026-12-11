@@ -48,7 +48,11 @@ def transform_points_from_downsampled_to_atlas_space(
         Points that fall outside of the transformed atlas space.
     """
 
-    field_scales = [int(1000 / resolution) for resolution in atlas.resolution]
+    # brainreg writes the NIfTI voxel size as resolution / 1000 mm, so a
+    # deformation-field voxel holds 1000 / resolution of it. Truncating that
+    # factor shrinks every coordinate on an atlas whose resolution does not
+    # divide 1000 (150, 91 and 39 um are 32 of the official atlases).
+    field_scales = [1000 / resolution for resolution in atlas.resolution]
     points: List[List] = [[], [], []]
     points_out_of_bounds = []
     for axis, deformation_field_path in enumerate(deformation_field_paths):
