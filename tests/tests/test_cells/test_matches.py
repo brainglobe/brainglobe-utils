@@ -210,7 +210,10 @@ def test_global_optimum_with_threshold_original_pr(pre_match):
 def test_rows_greater_than_cols(pre_match):
     with pytest.raises(
         ValueError,
-        match="The length of pos1 must be less than or equal to length of pos2",
+        match=(
+            "The length of pos1 must be less than or equal to "
+            "length of pos2"
+        ),
     ):
         match_points(
             np.zeros((5, 3)),
@@ -258,7 +261,10 @@ def test_progress_already_running(pre_match):
     try:
         with pytest.raises(
             TypeError,
-            match="An instance of match_cells is already running in this thread",
+            match=(
+                "An instance of match_cells is already running "
+                "in this thread"
+            ),
         ):
             match_cells(a, b, pre_match=pre_match)
     finally:
