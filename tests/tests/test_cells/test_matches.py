@@ -208,7 +208,10 @@ def test_global_optimum_with_threshold_original_pr(pre_match):
 
 @pytest.mark.parametrize("pre_match", [True, False])
 def test_rows_greater_than_cols(pre_match):
-    with pytest.raises(ValueError):
+    with pytest.raises(
+        ValueError,
+        match="The length of pos1 must be less than or equal to length of pos2",
+    ):
         match_points(
             np.zeros((5, 3)),
             np.zeros((4, 3)),
@@ -218,7 +221,9 @@ def test_rows_greater_than_cols(pre_match):
 
 @pytest.mark.parametrize("pre_match", [True, False])
 def test_unequal_inputs_shape(pre_match):
-    with pytest.raises(ValueError):
+    with pytest.raises(
+        ValueError, match="The two inputs have different number of columns"
+    ):
         match_points(
             np.zeros((5, 3)),
             np.zeros((5, 2)),
@@ -229,10 +234,14 @@ def test_unequal_inputs_shape(pre_match):
 @pytest.mark.parametrize("pre_match", [True, False])
 def test_bad_input_shape(pre_match):
     # has to be 2 dims
-    with pytest.raises(ValueError):
+    with pytest.raises(
+        ValueError, match="The input arrays must have exactly 2 dimensions"
+    ):
         match_points(np.zeros(5), np.zeros(5), pre_match=pre_match)
 
-    with pytest.raises(ValueError):
+    with pytest.raises(
+        ValueError, match="The input arrays must have exactly 2 dimensions"
+    ):
         match_points(
             np.zeros((5, 4, 6)),
             np.zeros((5, 4, 6)),
@@ -247,7 +256,10 @@ def test_progress_already_running(pre_match):
     cell_utils.__progress_update.updater = 1
 
     try:
-        with pytest.raises(TypeError):
+        with pytest.raises(
+            TypeError,
+            match="An instance of match_cells is already running in this thread",
+        ):
             match_cells(a, b, pre_match=pre_match)
     finally:
         cell_utils.__progress_update.updater = None
@@ -257,7 +269,9 @@ def test_progress_already_running(pre_match):
 def test_distance_too_large(pre_match):
     a = np.array([[1, 2, 3]]).T
     b = np.array([[1, 2, np.inf]]).T
-    with pytest.raises(ValueError):
+    with pytest.raises(
+        ValueError, match="The distance between points is too large"
+    ):
         match_points(a, b, pre_match=pre_match)
 
 
