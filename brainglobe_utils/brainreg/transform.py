@@ -48,7 +48,7 @@ def transform_points_from_downsampled_to_atlas_space(
         Points that fall outside of the transformed atlas space.
     """
 
-    field_scales = [int(1000 / resolution) for resolution in atlas.resolution]
+    field_scales = [1000 / resolution for resolution in atlas.resolution]
     points: List[List] = [[], [], []]
     points_out_of_bounds = []
     for axis, deformation_field_path in enumerate(deformation_field_paths):

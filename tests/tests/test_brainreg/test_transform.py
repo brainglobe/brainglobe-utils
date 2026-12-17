@@ -1,4 +1,5 @@
 from pathlib import Path
+from types import SimpleNamespace
 
 import brainglobe_space as bgs
 import numpy as np
@@ -95,3 +96,43 @@ def test_transform_points_from_raw_to_downsampled_space_array(
     )
 
     assert np.all(transformed_points == expected_transformed_points)
+
+
+@pytest.mark.parametrize(
+    "resolution", [25.0, 39.0, 91.0, 150.0, (25.0, 39.0, 91.0)]
+)
+def test_transform_points_from_downsampled_to_atlas_space_fractional_scale(
+    mocker, resolution
+):
+    resolutions = (
+        resolution
+        if isinstance(resolution, tuple)
+        else (resolution, resolution, resolution)
+    )
+    shape = (60, 120, 60)
+    grids = np.indices(shape, dtype=np.float32)
+    identity_fields = [
+        grids[axis] * resolutions[axis] / 1000 for axis in range(3)
+    ]
+    mocker.patch(
+        "brainglobe_utils.brainreg.transform.tifffile.imread",
+        side_effect=identity_fields,
+    )
+    points = np.array([[10, 20, 30], [30, 60, 15], [59, 119, 59]])
+    atlas = SimpleNamespace(resolution=resolutions)
+
+    transformed, out_of_bounds = (
+        transform_points_from_downsampled_to_atlas_space(
+            points,
+            atlas,
+            [
+                Path("deformation_field_0.tiff"),
+                Path("deformation_field_1.tiff"),
+                Path("deformation_field_2.tiff"),
+            ],
+            warn_out_of_bounds=False,
+        )
+    )
+
+    assert np.array_equal(transformed, points)
+    assert out_of_bounds == []
