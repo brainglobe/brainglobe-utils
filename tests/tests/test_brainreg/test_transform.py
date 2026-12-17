@@ -59,6 +59,7 @@ def test_transform_points_from_downsampled_to_atlas_space(
     # because we mock the deformation field as all ones,
     # all coordinates should be mapped to [1,1,1]*1mm/100um = [10,10,10]
     assert np.all(transformed_points == expected_transformed_points)
+    assert points_out_of_bounds == expected_points_out_of_bounds
 
 
 @pytest.mark.parametrize(
@@ -97,19 +98,28 @@ def test_transform_points_from_raw_to_downsampled_space_array(
     assert np.all(transformed_points == expected_transformed_points)
 
 
-@pytest.mark.parametrize("resolution", [25.0, 39.0, 91.0, 150.0])
+@pytest.mark.parametrize(
+    "resolution", [25.0, 39.0, 91.0, 150.0, (25.0, 39.0, 91.0)]
+)
 def test_transform_points_from_downsampled_to_atlas_space_fractional_scale(
     mocker, resolution
 ):
+    resolutions = (
+        resolution
+        if isinstance(resolution, tuple)
+        else (resolution, resolution, resolution)
+    )
     shape = (60, 120, 60)
     grids = np.indices(shape, dtype=np.float32)
-    identity_fields = [grids[axis] * resolution / 1000 for axis in range(3)]
+    identity_fields = [
+        grids[axis] * resolutions[axis] / 1000 for axis in range(3)
+    ]
     mocker.patch(
         "brainglobe_utils.brainreg.transform.tifffile.imread",
         side_effect=identity_fields,
     )
     points = np.array([[10, 20, 30], [30, 60, 15], [59, 119, 59]])
-    atlas = SimpleNamespace(resolution=(resolution, resolution, resolution))
+    atlas = SimpleNamespace(resolution=resolutions)
 
     transformed, out_of_bounds = (
         transform_points_from_downsampled_to_atlas_space(
