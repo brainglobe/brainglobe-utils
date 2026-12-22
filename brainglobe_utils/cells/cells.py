@@ -540,7 +540,7 @@ def match_cells(
         missing_cells: List of all the indices of `cells` that found no match
             in `other` (sorted).
         good_matches: List of tuples with all the (cells, other) indices pairs
-            that matched below the threshold. It's sorted by the `cells`
+            that matched at or below the threshold. It's sorted by the `cells`
             column.
         missing_other: List of all the indices of `other` that found no match
             in `cells` (sorted).
@@ -1037,7 +1037,7 @@ def analyze_point_matches(
     matches_indices = np.stack((np.arange(len(pos1)), matches), axis=1)
 
     dist = np.sqrt(np.sum(np.square(pos1 - pos2[matches, :]), axis=1))
-    too_large = dist >= threshold
+    too_large = dist > threshold
     bad_matches = matches_indices[too_large, :]
     good_matches = matches_indices[np.logical_not(too_large), :]
 
