@@ -306,19 +306,35 @@ def test_contains_no_identical_points(pre_match):
 
 
 @pytest.mark.parametrize("pre_match", [True, False])
-@pytest.mark.parametrize("threshold", [-1.0, 0.0])
-def test_cell_matches_negative_or_zero_threshold(pre_match, threshold):
+def test_cell_matches_negative_threshold(pre_match):
     """
-    Test that negative or zero threshold results in no good matches.
+    Test that a negative threshold results in no good matches, even for
+    identical points (distance 0 > -1).
     """
     a = as_cell([10, 20])
     b = as_cell([10, 20])
     missing_a, good_matches, missing_b = match_cells(
-        a, b, threshold=threshold, pre_match=pre_match
+        a, b, threshold=-1.0, pre_match=pre_match
     )
     assert missing_a == [0, 1]
     assert good_matches == []
     assert missing_b == [0, 1]
+
+
+@pytest.mark.parametrize("pre_match", [True, False])
+def test_cell_matches_zero_threshold(pre_match):
+    """
+    Test that a zero threshold matches identical points (distance 0 is not
+    greater than threshold 0).
+    """
+    a = as_cell([10, 20])
+    b = as_cell([10, 20])
+    missing_a, good_matches, missing_b = match_cells(
+        a, b, threshold=0.0, pre_match=pre_match
+    )
+    assert missing_a == []
+    assert good_matches == [[0, 0], [1, 1]]
+    assert missing_b == []
 
 
 @pytest.mark.parametrize("pre_match", [True, False])
