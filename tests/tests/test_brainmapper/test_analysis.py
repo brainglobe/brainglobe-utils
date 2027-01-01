@@ -19,7 +19,10 @@ def test_calculate_densities_blank_volumes_file(tmp_path):
 
     with pytest.raises(
         ValueError,
-        match="Region densities cannot be calculated from an empty volumes file",
+        match=(
+            "Region densities cannot be calculated "
+            "from an empty volumes file"
+        ),
     ):
         calculate_densities(pd.DataFrame(), fake_csv)
 
@@ -32,7 +35,10 @@ def test_calculate_densities_headers_only_volumes_file(tmp_path):
 
     with pytest.raises(
         ValueError,
-        match="Region densities cannot be calculated from an empty volumes file",
+        match=(
+            "Region densities cannot be calculated "
+            "from an empty volumes file"
+        ),
     ):
         calculate_densities(pd.DataFrame(), fake_headers_only_csv)
 
