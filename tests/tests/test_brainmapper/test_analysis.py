@@ -7,9 +7,40 @@ from brainglobe_atlasapi import BrainGlobeAtlas
 
 from brainglobe_utils.brainmapper.analysis import (
     Point,
+    calculate_densities,
     count_points_per_brain_region,
     summarise_points_by_atlas_region,
 )
+
+
+def test_calculate_densities_blank_volumes_file(tmp_path):
+    fake_csv = tmp_path / "volumes.csv"
+    fake_csv.write_text("")
+
+    with pytest.raises(
+        ValueError,
+        match=(
+            "Region densities cannot be calculated "
+            "from an empty volumes file"
+        ),
+    ):
+        calculate_densities(pd.DataFrame(), fake_csv)
+
+
+def test_calculate_densities_headers_only_volumes_file(tmp_path):
+    fake_headers_only_csv = tmp_path / "volumes.csv"
+    fake_headers_only_csv.write_text(
+        "structure_name,left_volume_mm3,right_volume_mm3,total_volume_mm3\n"
+    )
+
+    with pytest.raises(
+        ValueError,
+        match=(
+            "Region densities cannot be calculated "
+            "from an empty volumes file"
+        ),
+    ):
+        calculate_densities(pd.DataFrame(), fake_headers_only_csv)
 
 
 @pytest.fixture
