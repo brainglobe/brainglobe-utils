@@ -66,13 +66,13 @@ def calculate_densities(
 
     """
 
-    volumes = pd.read_csv(volume_csv_path, sep=",", header=0, quotechar='"')
+    try:
+        volumes = pd.read_csv(volume_csv_path, sep=",", header=0, quotechar='"')
+    except pd.errors.EmptyDataError as err:
+        raise ValueError(f"No volumes found in {volume_csv_path}: Region densities cannot be calculated from an empty volumes file.") from err
+
     if volumes.empty:
-        raise ValueError(
-            f"No volumes found in {volume_csv_path}. "
-            "Cannot calculate region densities from an empty volumes file."
-    )
-    df = pd.merge(counts, volumes, on="structure_name", how="outer")
+        raise ValueError(f"No volumes found in {volume_csv_path}: Region densities cannot be calculated from an empty volumes file.")
 
     df = pd.merge(counts, volumes, on="structure_name", how="outer")
     df = df.fillna(0)
