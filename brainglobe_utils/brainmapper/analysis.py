@@ -71,7 +71,9 @@ def calculate_densities(
         "Region densities cannot be calculated from an empty volumes file."
     )
     try:
-        volumes = pd.read_csv(volume_csv_path, sep=",", header=0, quotechar='"')
+        volumes = pd.read_csv(
+            volume_csv_path, sep=",", header=0, quotechar='"'
+        )
     except pd.errors.EmptyDataError as err:
         raise ValueError(empty_msg) from err
 
